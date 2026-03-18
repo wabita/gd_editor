@@ -1,36 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## 🏗️ コンポーネントの構成図
 
-## Getting Started
+1. Editor.tsx：文章を書く「ペン」どの箱でも「画像ペースト」や「箇条書き」ができるように、共通の編集機能だけをまとめた最小単位の部品です。
 
-First, run the development server:
+2. SectionItem.tsx：機能付きの「箱」ここが主役です。以下の要素を一つのパッケージにします。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+背景アニメーション: 時間の経過とともに左から色が伸びる。
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+タイトル編集: 入力欄。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+個別タイマー設定: 分単位の $\uparrow \downarrow$ ボタン。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Editor: 上記の「ペン」を中に埋め込みます。
 
-## Learn More
+3. Agenda.tsx：タイマーなしの「固定の箱」SectionItem と見た目は同じですが、タイマー機能だけをオフにした特別な箱です。
 
-To learn more about Next.js, take a look at the following resources:
+4. SectionList.tsx：箱を並べる「トレイ」「セクションを追加 ＋」ボタンを持ち、箱が何個あるかを管理します。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+5. Header.tsx：全体の「看板」右上の「30:00」タイマーと、すべてを最初に戻す「全消去」ボタンを置きます。
