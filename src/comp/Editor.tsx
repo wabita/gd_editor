@@ -1,11 +1,23 @@
 "use client";
+
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import ImageResize from "tiptap-extension-resize-image";
+import Placeholder from "@tiptap/extension-placeholder";
 import { Extension } from "@tiptap/core";
 import { useEffect } from "react";
 
-const STORAGE_KEY = "gd-editor-content";
+interface ImageCommands {
+  setImage: (options: { src: string }) => { run: () => boolean };
+}
 
+interface EditorProps {
+  content: string;
+  onChange: (html: string) => void;
+  placeholder?: string;
+}
+
+// Tabで階層操作
 const TabKey = Extension.create({
   name: "tabKey",
   addKeyboardShortcuts() {
@@ -16,89 +28,100 @@ const TabKey = Extension.create({
   },
 });
 
-
-
-export default function Editor() {
+export default function Editor({ content, onChange, placeholder }: EditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
-        bulletList: {
-          keepMarks: true,
-          keepAttributes: false,
-        },
+        bulletList: { keepMarks: true, keepAttributes: false },
+      }),
+      ImageResize.configure({}),
+      Placeholder.configure({
+        placeholder: placeholder || "入力を開始...",
       }),
       TabKey,
     ],
     immediatelyRender: false,
     editorProps: {
-      attributes: {
-        class:
-          "prose prose-sm focus:outline-none max-w-none min-h-[500px] p-2 prose-p:my-0 prose-ul:my-1 prose-li:my-0",
-      },
-      handleKeyDown: (view, event) => {
-        if (event.key === " ") {
-          const { selection } = view.state;
-          const { $from } = selection;
-          const textBefore = $from.nodeBefore?.textContent || "";
-          // 「・」の後にスペースが押されたらリストに変換
-          if (textBefore.endsWith("・")) {
-            editor
-              ?.chain()
-              .focus()
-              .deleteRange({ from: $from.pos - 1, to: $from.pos })
-              .toggleBulletList()
-              .run();
-            return true;
-          }
-        }
-        return false;
-      },
+        attributes: {
+            class: "prose prose-sm focus:outline-none max-w-none min-h-[50px] p-2 prose-p:my-0 prose-ul:my-1 prose-li:my-0",
+        },
+        handlePaste: (view, event) => {
+            const items = Array.from(event.clipboardData?.items || []);
+            for (const item of items) {
+                if (item.type.indexOf("image") === 0) {
+                    const file = item.getAsFile();
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const src = e.target?.result as string;
+                            if (editor) {
+                                const chain = editor.chain().focus() as unknown as ImageCommands;
+                                chain.setImage({ src }).run();
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                        return true; // 貼り付け処理を完了したことを伝える
+                    }
+                }
+            }
+            return false;
+        },
+        handleDrop: (view, event, slice, moved) => {
+            if (!moved && event.dataTransfer?.files?.length) {
+                const file = event.dataTransfer.files[0];
+                if (file.type.startsWith("image/")) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const src = e.target?.result as string;
+                        if (editor) {
+                            const chain = editor.chain().focus() as unknown as ImageCommands;
+                            chain.setImage({ src }).run();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                    return true;
+                }
+            }
+            return false;
+        },
+        handleKeyDown: (view, event) => {
+            if (event.key === " ") {
+            const { selection } = view.state;
+            const { $from } = selection;
+            const textBefore = $from.nodeBefore?.textContent || "";
+            if (textBefore.endsWith("・")) {
+                editor
+                ?.chain()
+                .focus()
+                .deleteRange({ from: $from.pos - 1, to: $from.pos })
+                .toggleBulletList()
+                .run();
+                return true;
+            }
+            }
+            return false;
+        },
     },
-    content: "",
+    content: content,
     onUpdate: ({ editor }) => {
-      const html = editor.getHTML();
-      localStorage.setItem(STORAGE_KEY, html);
+      onChange(editor.getHTML());
     },
   });
 
   useEffect(() => {
-    if (editor && !editor.isDestroyed) {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        editor.commands.setContent(saved);
-      }
+    if (editor && !editor.isDestroyed && content !== editor.getHTML()) {
+      editor.commands.setContent(content, { emitUpdate: false });
     }
-  }, [editor]);
+  }, [content, editor]);
 
-  if (!editor) return null; 
-
-  const handleReset = () => {
-    const ok = window.confirm("これまでのメモをすべて消去しますか？");
-    if (ok) {
-      editor.commands.clearContent(); // エディターの中身を消す
-      localStorage.removeItem(STORAGE_KEY); // 保存されたデータも消す
-    }
-  };
-
+  if (!editor) return null;
 
   return (
-    <div className="relative w-full border rounded-xl bg-white shadow-inner group">
-
-      <button
-        onClick={handleReset}
-        className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-100 hover:bg-red-100 text-gray-400 hover:text-red-600 p-2 rounded-lg text-xs flex items-center gap-1"
-        title="すべてリセット"
-      >
-        <i className="bi bi-trash3"></i>
-        <span>RESET</span>
-      </button>
-
-      <div 
-        className="cursor-text"
-        onClick={() => editor.chain().focus().run()}
-      >
-        <EditorContent editor={editor} />
-      </div>
+    <div 
+      className="cursor-text w-full h-full"
+      onClick={() => editor.chain().focus().run()}
+    >
+      <EditorContent editor={editor} />
     </div>
   );
 }

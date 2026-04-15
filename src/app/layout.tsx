@@ -1,6 +1,10 @@
-import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
-import GTimer from "@/comp/GTimer";
+import "bootstrap-icons/font/bootstrap-icons.css";
+
+export const metadata = {
+  title: "GD Editor - 議論効率化ツール",
+  description: "グループディスカッションのためのセクション管理エディタ",
+};
 
 export default function RootLayout({
   children,
@@ -9,13 +13,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ja">
-      <body>
-        <header className="sticky top-0 z-50 bg-white border-b p-4 shadow-sm">
-          <div className="max-w-5xl mx-auto flex justify-between items-center">
-            <span className="font-bold text-xl">GD Editor</span>
-            <GTimer />
-          </div>
-        </header>
+      <body className="antialiased">
         {children}
       </body>
     </html>
