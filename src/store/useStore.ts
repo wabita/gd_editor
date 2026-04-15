@@ -1,3 +1,4 @@
+//状態管理用のZustandストア
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 

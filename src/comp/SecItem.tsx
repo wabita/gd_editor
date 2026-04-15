@@ -1,3 +1,4 @@
+//セクション一つのコンポ
 "use client";
 
 import Editor from "./Editor";

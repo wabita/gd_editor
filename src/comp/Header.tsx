@@ -1,3 +1,4 @@
+//上部ヘッダー部分
 "use client";
 
 import { useStore } from "@/store/useStore";

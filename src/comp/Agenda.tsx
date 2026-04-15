@@ -1,3 +1,4 @@
+//議題セクションのコンポ
 "use client";
 
 import Editor from "./Editor";

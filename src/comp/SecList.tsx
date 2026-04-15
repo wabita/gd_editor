@@ -1,3 +1,4 @@
+//個別セクション一覧(SecItemを整列させる)
 "use client";
 
 import SecItem from "./SecItem";

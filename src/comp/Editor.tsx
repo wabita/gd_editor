@@ -1,3 +1,4 @@
+//notion風のテキスト設定
 "use client";
 
 import { useEditor, EditorContent } from "@tiptap/react";
